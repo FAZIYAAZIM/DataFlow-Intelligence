@@ -1,10 +1,12 @@
 
-from fastapi import FastAPI, Request
 import time
 
-from app.api.routes.health import router as health_router
+from fastapi import FastAPI, Request
+
+from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.logging import logger
+from app.core.exception_handlers import register_exception_handlers
 
 
 app = FastAPI(
@@ -15,15 +17,17 @@ app = FastAPI(
 )
 
 
-# Register API routes
-app.include_router(health_router)
+# Register global exception handlers
+register_exception_handlers(app)
 
 
+# Register versioned API routes
+app.include_router(api_router, prefix="/api/v1")
+
+
+# Request logging middleware
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
-    """
-    Log incoming HTTP requests and their processing time.
-    """
 
     start_time = time.perf_counter()
 

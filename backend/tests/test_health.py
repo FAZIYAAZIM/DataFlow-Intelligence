@@ -1,3 +1,4 @@
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -14,7 +15,7 @@ def test_root_endpoint():
 
 
 def test_health_endpoint():
-    response = client.get("/health")
+    response = client.get("/api/v1/health")
 
     assert response.status_code == 200
 
@@ -23,3 +24,9 @@ def test_health_endpoint():
     assert data["status"] == "healthy"
     assert data["application"] == "DataFlow Intelligence"
     assert data["version"] == "0.1.0"
+
+
+def test_old_health_endpoint():
+    response = client.get("/health")
+
+    assert response.status_code == 404

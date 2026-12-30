@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         "with an AI Workflow Automation Engine."
     )
 
-    DEBUG: bool = True
+    DEBUG: bool = False
 
     model_config = SettingsConfigDict(
         env_file=".env",
