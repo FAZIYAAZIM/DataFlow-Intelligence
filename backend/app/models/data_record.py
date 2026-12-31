@@ -28,10 +28,14 @@ class DataRecord(Base):
     __table_args__ = (
         UniqueConstraint(
             "dataset_id",
+            "id",
+            name="uq_data_records_dataset_id",
+        ),
+        UniqueConstraint(
+            "dataset_id",
             "idempotency_key",
             name="uq_data_records_dataset_idempotency",
         ),
-
         CheckConstraint(
             "validation_status IN "
             "('pending', 'valid', 'invalid')",
