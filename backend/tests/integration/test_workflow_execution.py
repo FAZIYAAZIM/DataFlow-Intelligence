@@ -533,7 +533,7 @@ def test_invalid_retry_boundaries(
         expected_constraints,
         max_retries=max_retries,
     )
-  
+
 
 def test_retry_available(db_session, workflow):
     now = datetime.now(timezone.utc)
