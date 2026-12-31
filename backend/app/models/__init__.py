@@ -4,6 +4,7 @@ from app.models.dataset import Dataset
 from app.models.data_record import DataRecord
 from app.models.anomaly import Anomaly
 from app.models.workflow import Workflow
+from app.models.workflow_execution import WorkflowExecution
 
 
 __all__ = [
@@ -13,4 +14,5 @@ __all__ = [
     "DataRecord",
     "Anomaly",
     "Workflow",
+    "WorkflowExecution",
 ]
