@@ -14,7 +14,14 @@ from app.repositories.data_record import (
 from app.repositories.anomaly import AnomalyRepository
 
 
+from app.repositories.workflow import (
+    WorkflowRepository,
+    WorkflowVersionConflict,
+)
+
 __all__ = [
+    "WorkflowRepository",
+    "WorkflowVersionConflict",
     "AnomalyRepository",
     "BaseRepository",
     "PageResult",
