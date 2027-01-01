@@ -1,4 +1,4 @@
-﻿"""Database repository layer."""
+"""Database repository layer."""
 
 from app.repositories.base import BaseRepository
 from app.repositories.pagination import PageResult
@@ -11,7 +11,11 @@ from app.repositories.data_record import (
 )
 
 
+from app.repositories.anomaly import AnomalyRepository
+
+
 __all__ = [
+    "AnomalyRepository",
     "BaseRepository",
     "PageResult",
     "UserRepository",
