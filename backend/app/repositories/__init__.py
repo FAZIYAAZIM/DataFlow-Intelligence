@@ -19,7 +19,14 @@ from app.repositories.workflow import (
     WorkflowVersionConflict,
 )
 
+from app.repositories.workflow_execution import (
+    WorkflowExecutionRepository,
+    ExecutionStateConflict,
+)
+
 __all__ = [
+    "WorkflowExecutionRepository",
+    "ExecutionStateConflict",
     "WorkflowRepository",
     "WorkflowVersionConflict",
     "AnomalyRepository",
