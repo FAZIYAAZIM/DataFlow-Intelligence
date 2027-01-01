@@ -5,6 +5,10 @@ from app.repositories.pagination import PageResult
 from app.repositories.user import UserRepository
 from app.repositories.data_source import DataSourceRepository
 from app.repositories.dataset import DatasetRepository
+from app.repositories.data_record import (
+    DataRecordRepository,
+    RecordBatchResult,
+)
 
 
 __all__ = [
@@ -13,4 +17,6 @@ __all__ = [
     "UserRepository",
     "DataSourceRepository",
     "DatasetRepository",
+    "DataRecordRepository",
+    "RecordBatchResult",
 ]
