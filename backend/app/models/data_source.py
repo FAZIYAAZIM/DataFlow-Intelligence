@@ -3,6 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     String,
@@ -22,6 +23,16 @@ class DataSource(Base):
     """
 
     __tablename__ = "data_sources"
+
+    __table_args__ = (
+        CheckConstraint(
+            "source_type IN ("
+            "'rest_api', 'database', 'csv', 'json', "
+            "'webhook', 'stream', 'manual'"
+            ")",
+            name="ck_data_sources_source_type",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),

@@ -1,0 +1,10 @@
+
+"""
+Shared PostgreSQL numeric boundaries.
+"""
+
+MIN_INTEGER = -2_147_483_648
+MAX_INTEGER = 2_147_483_647
+
+MIN_BIGINT = -9_223_372_036_854_775_808
+MAX_BIGINT = 9_223_372_036_854_775_807

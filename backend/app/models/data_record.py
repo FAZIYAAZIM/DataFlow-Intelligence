@@ -26,6 +26,11 @@ class DataRecord(Base):
     __tablename__ = "data_records"
 
     __table_args__ = (
+        CheckConstraint(
+            "payload_hash IS NULL OR "
+            "payload_hash ~ '^[a-f0-9]{64}$'",
+            name="ck_data_records_payload_hash",
+        ),
         UniqueConstraint(
             "dataset_id",
             "id",

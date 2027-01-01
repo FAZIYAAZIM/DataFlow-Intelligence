@@ -2,7 +2,9 @@ fastapi
 uvicorn[standard]
 pytest
 httpx2
+pydantic
 pydantic-settings
+email-validator
 sqlalchemy
 psycopg[binary]
 alembic
