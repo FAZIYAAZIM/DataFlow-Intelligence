@@ -24,7 +24,14 @@ from app.repositories.workflow_execution import (
     ExecutionStateConflict,
 )
 
+from app.repositories.prediction import (
+    PredictionRepository,
+    PredictionStateConflict,
+)
+
 __all__ = [
+    "PredictionRepository",
+    "PredictionStateConflict",
     "WorkflowExecutionRepository",
     "ExecutionStateConflict",
     "WorkflowRepository",
