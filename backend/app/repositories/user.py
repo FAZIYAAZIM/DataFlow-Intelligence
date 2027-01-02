@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.repositories.base import BaseRepository
+from app.repositories.query import validate_text
 from app.repositories.pagination import PageResult
 
 
@@ -143,18 +144,7 @@ class UserRepository(BaseRepository[User]):
 
         if search is not None:
 
-            if not isinstance(search, str):
-                raise ValueError(
-                    "Search must be a string."
-                )
-
-            search = search.strip()
-
-            if not 1 <= len(search) <= 255:
-                raise ValueError(
-                    "Search must contain between "
-                    "1 and 255 characters."
-                )
+            search = validate_text(search, 255)
 
             conditions.append(
                 or_(

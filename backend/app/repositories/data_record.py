@@ -1,4 +1,4 @@
-﻿"""Ownership-scoped data record repository."""
+"""Ownership-scoped data record repository."""
 
 import hashlib
 import json
@@ -18,6 +18,8 @@ from app.models.data_record import DataRecord
 from app.models.data_source import DataSource
 from app.models.dataset import Dataset
 from app.repositories.base import BaseRepository
+from app.repositories.query import validate_timestamp, validate_uuid
+from app.repositories.query import validate_text
 from app.repositories.dataset import DatasetRepository
 from app.repositories.pagination import PageResult
 from app.schemas.json_types import (
@@ -79,8 +81,10 @@ class DataRecordRepository(BaseRepository[DataRecord]):
 
     @staticmethod
     def _validate_uuid(value: UUID) -> None:
-        if not isinstance(value, UUID):
-            raise ValueError("Invalid identifier.")
+        try:
+            validate_uuid(value)
+        except ValueError:
+            raise ValueError('Invalid identifier.') from None
 
     @staticmethod
     def _validate_text(
@@ -88,32 +92,15 @@ class DataRecordRepository(BaseRepository[DataRecord]):
         maximum: int = 255,
     ) -> str:
 
-        if not isinstance(value, str):
-            raise ValueError("Invalid text.")
-
-        if not 1 <= len(value) <= maximum:
-            raise ValueError("Invalid text length.")
-
-        if "\x00" in value:
-            raise ValueError("Invalid text.")
-
-        try:
-            value.encode("utf-8")
-        except UnicodeEncodeError:
-            raise ValueError("Invalid text.") from None
-
-        return value
+        return validate_text(value, maximum, strip=False)
 
     @staticmethod
     def _validate_timestamp(value: datetime) -> None:
 
-        if (
-            not isinstance(value, datetime)
-            or value.utcoffset() is None
-        ):
-            raise ValueError(
-                "Timezone-aware timestamp required."
-            )
+        try:
+            validate_timestamp(value)
+        except ValueError:
+            raise ValueError('Timezone-aware timestamp required.') from None
 
     @staticmethod
     def _validate_payload(value: Any) -> dict:

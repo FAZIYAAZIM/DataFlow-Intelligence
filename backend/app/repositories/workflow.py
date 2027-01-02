@@ -1,4 +1,4 @@
-﻿"""Ownership-scoped workflow repository."""
+"""Ownership-scoped workflow repository."""
 
 from collections.abc import Mapping
 from copy import deepcopy
@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.models.workflow import Workflow
 from app.repositories.base import BaseRepository
+from app.repositories.query import validate_uuid
 from app.repositories.pagination import PageResult
 from app.schemas.json_types import SafeJsonObject
 from app.schemas.workflow import WorkflowDefinition
@@ -76,8 +77,10 @@ class WorkflowRepository(BaseRepository[Workflow]):
 
     @staticmethod
     def _validate_uuid(value: UUID) -> None:
-        if not isinstance(value, UUID):
-            raise ValueError("Invalid identifier.")
+        try:
+            validate_uuid(value)
+        except ValueError:
+            raise ValueError('Invalid identifier.') from None
 
     @staticmethod
     def _validate_text(

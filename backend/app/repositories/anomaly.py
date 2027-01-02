@@ -1,4 +1,4 @@
-﻿"""Ownership-scoped anomaly repository."""
+"""Ownership-scoped anomaly repository."""
 
 import math
 
@@ -16,6 +16,8 @@ from app.models.data_record import DataRecord
 from app.models.data_source import DataSource
 from app.models.dataset import Dataset
 from app.repositories.base import BaseRepository
+from app.repositories.query import validate_timestamp, validate_uuid
+from app.repositories.query import validate_text
 from app.repositories.dataset import DatasetRepository
 from app.repositories.pagination import PageResult
 from app.schemas.json_types import SafeJsonObject
@@ -71,8 +73,10 @@ class AnomalyRepository(BaseRepository[Anomaly]):
     @staticmethod
     def _validate_uuid(value: UUID) -> None:
 
-        if not isinstance(value, UUID):
-            raise ValueError("Invalid identifier.")
+        try:
+            validate_uuid(value)
+        except ValueError:
+            raise ValueError('Invalid identifier.') from None
 
     @staticmethod
     def _validate_text(
@@ -82,25 +86,7 @@ class AnomalyRepository(BaseRepository[Anomaly]):
         allow_empty: bool = False,
     ) -> str:
 
-        if not isinstance(value, str):
-            raise ValueError("Invalid text.")
-
-        value = value.strip()
-
-        minimum = 0 if allow_empty else 1
-
-        if not minimum <= len(value) <= maximum:
-            raise ValueError("Invalid text length.")
-
-        if "\x00" in value:
-            raise ValueError("Invalid text.")
-
-        try:
-            value.encode("utf-8")
-        except UnicodeEncodeError:
-            raise ValueError("Invalid text.") from None
-
-        return value
+        return validate_text(value, maximum, allow_empty=allow_empty)
 
     @staticmethod
     def _validate_score(value: float) -> float:
@@ -119,13 +105,10 @@ class AnomalyRepository(BaseRepository[Anomaly]):
     @staticmethod
     def _validate_timestamp(value: datetime) -> None:
 
-        if (
-            not isinstance(value, datetime)
-            or value.utcoffset() is None
-        ):
-            raise ValueError(
-                "Timezone-aware timestamp required."
-            )
+        try:
+            validate_timestamp(value)
+        except ValueError:
+            raise ValueError('Timezone-aware timestamp required.') from None
 
     @staticmethod
     def _validate_details(value: Any) -> dict:

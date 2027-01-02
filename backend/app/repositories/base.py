@@ -5,12 +5,16 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Generic, Literal, TypeVar
 from uuid import UUID
 
-from sqlalchemy import func, inspect, select
+from sqlalchemy import func, inspect, select, true
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.db.base import Base
 from app.repositories.pagination import PageResult
+from app.repositories.query import (
+    validate_pagination,
+    validate_sort,
+)
 
 
 ModelType = TypeVar("ModelType", bound=Base)
@@ -308,24 +312,59 @@ class BaseRepository(Generic[ModelType]):
         sort_by: str = "id",
         sort_order: Literal["asc", "desc"] = "asc",
     ) -> PageResult[ModelType]:
-        """Retrieve records and pagination metadata."""
+        """Retrieve a page and count from one SQL snapshot."""
 
-        self._validate_pagination(
-            limit,
-            offset,
+        self._validate_pagination(limit, offset)
+
+        order_by = self._build_order_by(
+            sort_by,
+            sort_order,
         )
 
-        items = self.find_many(
-            *conditions,
-            limit=limit,
-            offset=offset,
-            sort_by=sort_by,
-            sort_order=sort_order,
+        total_query = (
+            select(func.count().label("total"))
+            .select_from(self.model)
+            .where(*conditions)
+            .subquery()
         )
 
-        total = self.count_where(
-            *conditions
+        page_query = (
+            select(
+                self._primary_key.label("page_id"),
+                func.row_number().over(
+                    order_by=order_by
+                ).label("page_position"),
+            )
+            .where(*conditions)
+            .order_by(*order_by)
+            .offset(offset)
+            .limit(limit)
+            .subquery()
         )
+
+        statement = (
+            select(
+                self.model,
+                total_query.c.total,
+            )
+            .select_from(total_query)
+            .outerjoin(page_query, true())
+            .outerjoin(
+                self.model,
+                self._primary_key == page_query.c.page_id,
+            )
+            .order_by(page_query.c.page_position)
+        )
+
+        rows = self.session.execute(statement).all()
+
+        total = int(rows[0][1])
+
+        items = [
+            row[0]
+            for row in rows
+            if row[0] is not None
+        ]
 
         return PageResult(
             items=items,
@@ -384,22 +423,7 @@ class BaseRepository(Generic[ModelType]):
         offset: int,
     ) -> None:
         """Validate pagination boundaries."""
-
-        if (
-            type(limit) is not int
-            or not 1 <= limit <= 100
-        ):
-            raise ValueError(
-                "limit must be an integer between 1 and 100."
-            )
-
-        if (
-            type(offset) is not int
-            or not 0 <= offset <= 2_147_483_647
-        ):
-            raise ValueError(
-                "offset is outside the permitted range."
-            )
+        validate_pagination(limit, offset)
 
     # ========================================================
     # Secure sorting
@@ -412,18 +436,11 @@ class BaseRepository(Generic[ModelType]):
     ) -> list[ColumnElement[Any]]:
         """Build allowlisted, deterministic sorting."""
 
-        if sort_by not in (
-            self.sortable_fields
-            & self._column_fields
-        ):
-            raise ValueError(
-                "Unsupported sorting field."
-            )
-
-        if sort_order not in ("asc", "desc"):
-            raise ValueError(
-                "sort_order must be asc or desc."
-            )
+        validate_sort(
+            sort_by,
+            sort_order,
+            self.sortable_fields & self._column_fields,
+        )
 
         column = getattr(
             self.model,

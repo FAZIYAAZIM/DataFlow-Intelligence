@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.models.workflow import Workflow
 from app.models.workflow_execution import WorkflowExecution
 from app.repositories.base import BaseRepository
+from app.repositories.query import validate_timestamp, validate_uuid
+from app.repositories.query import validate_text
 from app.repositories.workflow import WorkflowRepository
 from app.schemas.json_types import SafeJsonObject, SafeJsonArray
 
@@ -53,8 +55,10 @@ class WorkflowExecutionRepository(
 
     @staticmethod
     def _uuid(value):
-        if not isinstance(value, UUID):
-            raise ValueError("Invalid identifier.")
+        try:
+            validate_uuid(value)
+        except ValueError:
+            raise ValueError('Invalid identifier.') from None
 
     @staticmethod
     def _integer(value, minimum, maximum):
@@ -67,30 +71,14 @@ class WorkflowExecutionRepository(
 
     @staticmethod
     def _text(value, maximum):
-        if not isinstance(value, str):
-            raise ValueError("Invalid text.")
-
-        value = value.strip()
-
-        if not 1 <= len(value) <= maximum or "\x00" in value:
-            raise ValueError("Invalid text.")
-
-        try:
-            value.encode("utf-8")
-        except UnicodeEncodeError:
-            raise ValueError("Invalid text.") from None
-
-        return value
+        return validate_text(value, maximum)
 
     @staticmethod
     def _timestamp(value):
-        if (
-            not isinstance(value, datetime)
-            or value.utcoffset() is None
-        ):
-            raise ValueError("Timezone-aware timestamp required.")
-
-        return value
+        try:
+            return validate_timestamp(value)
+        except ValueError:
+            raise ValueError('Timezone-aware timestamp required.') from None
 
     @staticmethod
     def _object(value):

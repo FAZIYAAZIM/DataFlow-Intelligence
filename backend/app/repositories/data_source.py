@@ -1,4 +1,4 @@
-﻿"""Ownership-scoped data source repository."""
+"""Ownership-scoped data source repository."""
 
 from collections.abc import Mapping
 from typing import Any, Literal
@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models.data_source import DataSource
 from app.repositories.base import BaseRepository
+from app.repositories.query import validate_text
 from app.repositories.pagination import PageResult
 
 
@@ -119,23 +120,7 @@ class DataSourceRepository(BaseRepository[DataSource]):
 
         if search is not None:
 
-            if not isinstance(search, str):
-                raise ValueError("Invalid search value.")
-
-            search = search.strip()
-
-            if not 1 <= len(search) <= 150:
-                raise ValueError("Invalid search length.")
-
-            if "\x00" in search:
-                raise ValueError("Invalid search value.")
-
-            try:
-                search.encode("utf-8")
-            except UnicodeEncodeError:
-                raise ValueError(
-                    "Invalid search value."
-                ) from None
+            search = validate_text(search, 150)
 
             conditions.append(
                 or_(
